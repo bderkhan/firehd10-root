@@ -1,0 +1,19 @@
+diff --git a/scripts/snusnu_waiter.sh b/scripts/snusnu_waiter.sh
+index 06b9bf1..354d03d 100755
+--- a/scripts/snusnu_waiter.sh
++++ b/scripts/snusnu_waiter.sh
+@@ -47,6 +47,14 @@ if [ -x "$SNS/magisk_restore.sh" ]; then
+         toybox nc -w 90 127.0.0.1 "$ROOT_PORT" 2>/dev/null)
+     case "$out" in *__SNU_MAGISK_OK__*) magisk=ok ;; *) magisk=failed ;; esac
+ fi
++if [ "$magisk" = ok ]; then
++    # Run the Magisk service and boot-complete stages (mirrors the proven
++    # host-driven manager flow) so custom /data/adb/service.d boot-time
++    # scripts start on autonomous boots too.
++    stages=$(printf '/sbin/magisk --service; s=$?; /sbin/magisk --boot-complete; b=$?; echo "stages_rc=$s/$b"\nexit\n' |
++        toybox nc -w 120 127.0.0.1 "$ROOT_PORT" 2>/dev/null)
++    logmsg "boot_stages $stages"
++fi
+ printf '%s\n' "ok magisk=$magisk" >"$STATE/last_result" 2>/dev/null
+ logmsg "ok listener=uid0 magisk=$magisk"
+ exit 0

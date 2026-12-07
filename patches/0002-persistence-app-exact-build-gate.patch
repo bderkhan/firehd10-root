@@ -1,0 +1,27 @@
+diff --git a/poc/snusnu-persist-app/src/io/github/voidnullvalue/snusnuroot/persistence/PersistenceService.java b/poc/snusnu-persist-app/src/io/github/voidnullvalue/snusnuroot/persistence/PersistenceService.java
+index 30676f8..2733de6 100644
+--- a/poc/snusnu-persist-app/src/io/github/voidnullvalue/snusnuroot/persistence/PersistenceService.java
++++ b/poc/snusnu-persist-app/src/io/github/voidnullvalue/snusnuroot/persistence/PersistenceService.java
+@@ -88,6 +88,13 @@ public final class PersistenceService extends Service {
+     }
+ 
+     private void runPersistence() {
++        // Build gate: the kernel write address is verified only for this exact build.
++        // A future OS update must be reviewed before this build-specific primitive runs again.
++        if (!"PS7331.4494N".equals(android.os.Build.DISPLAY)
++                || !"0031575871108".equals(android.os.Build.VERSION.INCREMENTAL)) {
++            Log.e(TAG, "Unsupported system build; skipping build-specific root restoration");
++            return;
++        }
+         ContentResolver resolver = getContentResolver();
+         if (!"1".equals(Settings.Global.getString(resolver, ENABLED_KEY))) {
+             Log.i(TAG, "disabled by global setting");
+@@ -158,7 +165,7 @@ public final class PersistenceService extends Service {
+         String nativeResult = sendSystemCommand(
+                 "for i in $(seq 1 120); do "
+                 + "[ \"$(getprop sys.boot_completed)\" = 1 ] && break; sleep 1; done; "
+-                + "sleep 5; out=/data/securedStorageLocation/snusnu/state/native_result; "
++                + "sleep 45; out=/data/securedStorageLocation/snusnu/state/native_result; "
+                 + "pidfile=/data/securedStorageLocation/snusnu/state/carrier_pid; "
+                 + "rm -f \"$out\"; /data/snusnu_hwbinder_root stateful-root-hold "
+                 + "</dev/null >\"$out\" 2>&1 & keeper=$!; "
