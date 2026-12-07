@@ -1,9 +1,23 @@
-# Fire HD 10 (trona) — PS7331.4494N root restoration for SnuSnuRoot
+# Fire HD 10 (trona) — persistent root across Fire OS updates
 
-Reference work for re-rooting the Amazon Fire HD 10 2021 (KFTRWI / trona) on
-Fire OS 7 build **PS7331.4494N** (incremental `0031575871108`, kernel
-4.4.146+ built 2026-11-05) with
-[SnuSnuRoot](https://github.com/voidnullvalue/SnuSnuRoot).
+Keeping [SnuSnuRoot](https://github.com/voidnullvalue/SnuSnuRoot) persistent
+root working on the Amazon Fire HD 10 2021 (KFTRWI / trona) as Amazon ships
+new Fire OS builds.
+
+## Coverage
+
+Every Fire OS build can move `selinux_enforcing` in the kernel, so each build
+needs its own carrier address (see the table in
+[docs/symbol-extraction.md](docs/symbol-extraction.md)) and an exact-build
+gate. This repo collects the per-build work:
+
+| Build | Status |
+| --- | --- |
+| PS7331.4494N (incremental `0031575871108`, kernel 4.4.146+ built 2026-11-05) | **covered** — everything below documents this build |
+
+The current patches and docs are written against 4494N; the same procedure
+(firmware image → symbol recovery → carrier rebuild → gate update) adds each
+new build as it arrives.
 
 ## The problem
 
